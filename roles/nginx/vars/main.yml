@@ -1,6 +1,2 @@
 ---
-# vars file for curl
-site:
-  - ipssi.form
-  - ipssi.dev
-  
+# vars file for nginx

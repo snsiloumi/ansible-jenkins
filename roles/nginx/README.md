@@ -1,38 +1,37 @@
-Role Name
-=========
+nginx
+=====
 
-A brief description of the role goes here.
+Installs nginx on a RHEL/CentOS server and creates one site per entry in `nginx_sites`.
 
 Requirements
 ------------
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- RHEL/CentOS (uses `yum` and EPEL).
+- Root access on the target (`become: true` in the playbook).
 
-Role Variables
+Role variables
 --------------
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+| Variable | Default | Role |
+|---|---|---|
+| `mavariable` | `Ludovic-tech` | Text shown on each site's home page |
+| `nginx_port` | `80` | Port nginx listens on |
+| `nginx_sites` | `[ipssi.form, ipssi.dev]` | Sites to create |
+| `nginx_web_root` | `/usr/share/nginx` | Parent folder of the sites' files |
+| `nginx_open_firewall` | `true` | Open the port in firewalld if it is running |
 
-Dependencies
-------------
+For each site, the role writes:
+- `/etc/nginx/conf.d/<site>.conf` (from `templates/server.conf.j2`)
+- `<nginx_web_root>/<site>/index.html` (from `templates/index.html.j2`)
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
-
-Example Playbook
-----------------
-
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
-
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
-
-License
+Example
 -------
 
-BSD
+    - hosts: web
+      become: true
+      roles:
+        - nginx
 
-Author Information
-------------------
+To test a site from your machine, point its name at the server, for example in `/etc/hosts`:
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+    192.168.56.104  ipssi.form ipssi.dev

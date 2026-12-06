@@ -1,8 +1,6 @@
-
-- name: install nginx
+---
+- name: Install and configure nginx
   hosts: web
+  become: true
   roles:
     - nginx
-
-
-
