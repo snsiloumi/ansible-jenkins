@@ -1,3 +1,16 @@
-djnfjad
-´
-sc
+# {{ ansible_managed }}
+server {
+    listen       {{ nginx_port }};
+    listen       [::]:{{ nginx_port }};
+    server_name  {{ item }};
+
+    root         {{ nginx_web_root }}/{{ item }};
+    index        index.html;
+
+    access_log   /var/log/nginx/{{ item }}.access.log;
+    error_log    /var/log/nginx/{{ item }}.error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

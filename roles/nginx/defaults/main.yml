@@ -1,1 +1,17 @@
+---
+# Text shown on each site's home page
 mavariable: "Ludovic-tech"
+
+# Port nginx listens on
+nginx_port: 80
+
+# Sites to create: one config in /etc/nginx/conf.d/ and one folder in nginx_web_root
+nginx_sites:
+  - ipssi.form
+  - ipssi.dev
+
+# Parent folder of each site's files
+nginx_web_root: /usr/share/nginx
+
+# Open the port in firewalld if it is running
+nginx_open_firewall: true

@@ -1,2 +1,5 @@
 ---
-# handlers file for curl
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded

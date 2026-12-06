@@ -1,9 +1,74 @@
-- name: install epel-release
-  yum: 
+---
+- name: Install epel-release
+  ansible.builtin.yum:
     name: epel-release
     state: present
-    
-- name: install apache server 
-  yum: 
-    name: httpd
+
+- name: Install nginx
+  ansible.builtin.yum:
+    name: nginx
     state: present
+
+- name: Create a folder for each site
+  ansible.builtin.file:
+    path: "{{ nginx_web_root }}/{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ nginx_sites }}"
+
+- name: Deploy each site's home page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ nginx_web_root }}/{{ item }}/index.html"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nginx_sites }}"
+
+- name: Deploy each site's nginx config
+  ansible.builtin.template:
+    src: server.conf.j2
+    dest: "/etc/nginx/conf.d/{{ item }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nginx_sites }}"
+  notify: Reload nginx
+
+- name: Check the nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Start nginx and enable it at boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+  when: nginx_open_firewall | bool
+
+- name: Check whether the nginx port is open in firewalld
+  ansible.builtin.command: "firewall-cmd --query-port={{ nginx_port }}/tcp"
+  register: nginx_port_query
+  changed_when: false
+  failed_when: false
+  when:
+    - nginx_open_firewall | bool
+    - ansible_facts.services['firewalld.service'] is defined
+    - ansible_facts.services['firewalld.service'].state == 'running'
+
+- name: Open the nginx port in firewalld
+  ansible.builtin.command: "firewall-cmd {{ item }} --add-port={{ nginx_port }}/tcp"
+  loop:
+    - "--permanent"
+    - ""
+  changed_when: true
+  when:
+    - nginx_open_firewall | bool
+    - ansible_facts.services['firewalld.service'] is defined
+    - ansible_facts.services['firewalld.service'].state == 'running'
+    - nginx_port_query.rc != 0
